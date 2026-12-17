@@ -52,7 +52,9 @@ class Sym:
     def render(self) -> str:
         p = 2.54
         w = self.width
-        rows = max(self.left_slots, self.right_slots)
+        top_off = 2 if self.top_slots else 0     # keep side pin names clear of top pins
+        bot_off = 2 if self.bottom_slots else 0  # ... and of the bottom pins
+        rows = max(self.left_slots, self.right_slots) + top_off + bot_off
         # body: top edge at y_top, rows of left/right pins below
         h_top = p * (rows + 1)
         y_top = h_top / 2
@@ -77,9 +79,9 @@ class Sym:
         L = 2.54
         for num, name, et, side, slot, hidden in self.pins:
             if side == "L":
-                x, y, a = -half - L, y_top - p * (slot + 1), 0
+                x, y, a = -half - L, y_top - p * (slot + 1 + top_off), 0
             elif side == "R":
-                x, y, a = half + L, y_top - p * (slot + 1), 180
+                x, y, a = half + L, y_top - p * (slot + 1 + top_off), 180
             elif side == "T":
                 x, y, a = (slot - (self.top_slots - 1) / 2) * p, y_top + L, 270
             else:
@@ -199,8 +201,108 @@ def encoder_symbol() -> Sym:
                "Pololu encoder quadrature micro metal gearmotor hall", 15.24, pins, 1, 1, 2, 2)
 
 
+def vl53l0x_symbol() -> Sym:
+    pins = [
+        ("2", "VIN", "power_in", "T", 0, False),
+        ("1", "VDD", "power_out", "T", 2, False),
+        ("3", "GND", "power_in", "B", 0, False),
+        ("4", "SDA", "bidirectional", "L", 0, False),
+        ("5", "SCL", "input", "L", 1, False),
+        ("6", "~{XSHUT}", "input", "L", 2, False),
+        ("7", "GPIO1", "open_collector", "L", 3, False),
+    ]
+    return Sym("Pololu_VL53L0X_Carrier", "U", "Pololu_2490_VL53L0X",
+               "Pololu_ToF_Carrier_irs11a", "https://www.pololu.com/product/2490",
+               "Pololu #2490 VL53L0X time-of-flight distance sensor carrier (up to 2 m) with "
+               "2.8 V regulator. VIN 2.6-5.5 V; SDA/SCL level-shifted to VIN; XSHUT (active "
+               "low, pulled up to VDD) and GPIO1 at VDD level, not 5 V tolerant. I2C address "
+               "0x29. Same board (irs11a) as the VL53L1X, VL53L3CX and VL53L4CD carriers.",
+               "Pololu VL53L0X ToF distance sensor I2C carrier", 15.24, pins, 3, 1, 4, 0)
+
+
+def s7v8_symbol(name, value, url, vout_text) -> Sym:
+    pins = [
+        ("2", "VIN", "power_in", "L", 0, False),
+        ("1", "~{SHDN}", "input", "L", 2, False),
+        ("4", "VOUT", "power_out", "R", 0, False),
+        ("3", "GND", "power_in", "B", 0, False),
+    ]
+    return Sym(name, "U", value, "Pololu_S7V8x", url,
+               f"Pololu {value.replace('_', ' ')} step-up/step-down regulator, {vout_text}, "
+               "VIN 2.7-11.8 V, typically 0.5-1 A. SHDN active low with 100 k pull-up to VIN "
+               "(leave open to enable).",
+               "Pololu S7V8 regulator buck boost module", 15.24, pins, 0, 1, 3, 3)
+
+
+def u1v10f5_symbol() -> Sym:
+    pins = [
+        ("1", "VIN", "power_in", "L", 0, False),
+        ("3", "VOUT", "power_out", "R", 0, False),
+        ("2", "GND", "power_in", "B", 0, False),
+    ]
+    return Sym("Pololu_U1V10F5", "U", "Pololu_2564_U1V10F5", "Pololu_U1V10Fx",
+               "https://www.pololu.com/product/2564",
+               "Pololu #2564 U1V10F5 step-up regulator, 5 V fixed output, VIN 0.5-5.5 V "
+               "(runs down to 0.3 V once started), input current up to about 1.2 A. "
+               "No shutdown pin. The footprint also fits the U1V10F3 (#2563).",
+               "Pololu U1V10F5 boost regulator 5V module", 15.24, pins, 0, 1, 1, 1)
+
+
+def max14870_symbol() -> Sym:
+    pins = [
+        ("7", "VIN", "power_in", "T", 0, False),
+        ("10", "VM", "passive", "T", 2, False),
+        ("1", "PWM", "input", "L", 0, False),
+        ("2", "DIR", "input", "L", 1, False),
+        ("4", "~{EN}", "input", "L", 2, False),
+        ("3", "~{FLT}", "open_collector", "L", 3, False),
+        ("9", "M1", "output", "R", 0, False),
+        ("8", "M2", "output", "R", 1, False),
+        ("5", "GND", "power_in", "B", 0, False),
+        ("6", "GND", "passive", "B", 0, True),
+    ]
+    return Sym("Pololu_MAX14870_Carrier", "U", "Pololu_2961_MAX14870",
+               "Pololu_MAX14870_Carrier", "https://www.pololu.com/product/2961",
+               "Pololu #2961 MAX14870 single brushed DC motor driver carrier, VIN 4.5-36 V "
+               "(reverse protected; VM = supply after the protection), 1.7 A continuous, 2.5 A "
+               "peak. PWM and EN pulled low (100 k), EN active low; FLT open drain, needs an "
+               "external pull-up. Logic 3 V and 5 V compatible, no logic supply needed.",
+               "Pololu MAX14870 motor driver H-bridge carrier", 20.32, pins, 3, 1, 4, 2)
+
+
+def drv8801_symbol() -> Sym:
+    pins = [
+        ("10", "VMM", "power_in", "T", 0, False),
+        ("1", "VDD", "power_in", "T", 2, False),
+        ("5", "PWM", "input", "L", 0, False),
+        ("4", "DIR", "input", "L", 1, False),
+        ("2", "BRK", "input", "L", 2, False),
+        ("3", "~{SLP}", "input", "L", 3, False),
+        ("12", "~{FLT}", "open_collector", "L", 4, False),
+        ("8", "OUT+", "output", "R", 0, False),
+        ("9", "OUT-", "output", "R", 1, False),
+        ("11", "CS", "output", "R", 3, False),
+        ("6", "GND", "power_in", "B", 0, False),
+        ("7", "GND", "passive", "B", 0, True),
+    ]
+    return Sym("Pololu_DRV8801_Carrier", "U", "Pololu_2136_DRV8801",
+               "Pololu_DRV8801_Carrier", "https://www.pololu.com/product/2136",
+               "Pololu #2136 DRV8801 single brushed DC motor driver carrier, VMM 8-36 V, 1 A "
+               "continuous, 2.8 A peak. VDD 3.3-6.5 V only feeds the on-board pull-ups. PWM "
+               "pulled low, BRK and SLP pulled high, DIR undefined (drive it). FLT open drain, "
+               "pulled up to VDD. CS about 500 mV/A. Pololu: not recommended for new designs.",
+               "Pololu DRV8801 motor driver H-bridge carrier", 20.32, pins, 3, 1, 5, 4)
+
+
 def write_symbols():
-    syms = [teensy_symbol(), vl6180x_symbol(), d24v5_symbol(), encoder_symbol()]
+    syms = [teensy_symbol(), vl6180x_symbol(), d24v5_symbol(), encoder_symbol(),
+            vl53l0x_symbol(),
+            s7v8_symbol("Pololu_S7V8F3", "Pololu_2122_S7V8F3",
+                        "https://www.pololu.com/product/2122", "3.3 V fixed output"),
+            s7v8_symbol("Pololu_S7V8A", "Pololu_2118_S7V8A",
+                        "https://www.pololu.com/product/2118",
+                        "output adjustable 2.5-8 V with trimmer"),
+            u1v10f5_symbol(), max14870_symbol(), drv8801_symbol()]
     text = f"(kicad_symbol_lib (version 20231120) {GEN}\n"
     text += "\n".join(s.render() for s in syms) + "\n)\n"
     out = ROOT / "symbols" / f"{LIB}.kicad_sym"
@@ -308,38 +410,155 @@ def vl6180x_footprint():
     # left edge (top view), first 1.27 from the top, pitch 2.54, drill 1.02;
     # 2x mounting holes 2.2 at 2.5 from the right/top/bottom edges;
     # sensor centre 7.2 from the left edge, 8.9 from the bottom edge.
-    W, H = 12.7, 17.8
-    fp = Fp("Pololu_VL6180X_Carrier",
-            "Pololu #2489 VL6180X carrier (irs09a), 1x7 pins 2.54 mm, board 12.7x17.8 mm; "
-            "mounting holes shown on Fab only; source Pololu dimension diagram 0J1191",
-            "Pololu VL6180X ToF carrier", 1.27, 1.27)
+    return tof_carrier("Pololu_VL6180X_Carrier",
+                       "Pololu #2489 VL6180X carrier (irs09a), 1x7 pins 2.54 mm, board "
+                       "12.7x17.8 mm; mounting holes shown on Fab only; source Pololu "
+                       "dimension diagram 0J1191",
+                       "Pololu VL6180X ToF carrier",
+                       ["VDD", "VIN", "GND", "SDA", "SCL", "GPIO0", "GPIO1"], 7.2)
+
+
+def pin_labels(fp, pins, dx, dy, size=0.6):
+    """Pin names on F.Fab next to each pad: pins = [(name, x, y), ...]."""
+    for name, x, y in pins:
+        fp.text(name, x + dx, y + dy, "F.Fab", size)
+
+
+def single_row(name, descr, tags, W, H, names, xs, y, sq_first=True):
+    """Module with one row of 2.54 mm pins along the bottom edge (top view)."""
+    fp = Fp(name, descr, tags, xs[0], y)
     fp.outline(0, 0, W, H)
-    for k in range(7):
-        fp.pad(str(k + 1), 1.27, 1.27 + 2.54 * k, 1.02, 1.7, square=(k == 0))
-    for y in (2.5, H - 2.5):
-        fp.circle(W - 2.5, y, 1.1, "F.Fab", 0.1)
-    fp.circle(7.2, H - 8.9, 0.8, "F.Fab", 0.1)
-    fp.text("ToF", 7.2, H - 8.9 + 2.0, "F.Fab", 0.8)
-    fp.text("${REFERENCE}", W / 2 + 1, 4.5, "F.Fab", 1.0)
+    for k, x in enumerate(xs):
+        fp.pad(str(k + 1), x, y, 1.02, 1.7, square=(k == 0 and sq_first))
+    pin_labels(fp, [(n, x, y) for n, x in zip(names, xs)], 0, -1.8)
+    fp.text("${REFERENCE}", W / 2, H / 2 - 1.5, "F.Fab", 1.0)
     return fp, (W / 2, -1.2), (W / 2, H + 1.2)
+
+
+# Pin order of the Pololu boards: the labels are on the back. Pololu's isometric
+# view of the back side shows the label sequence along the pin row; turned so that
+# the row lies at the bottom with the board above it (as in the 2D bottom view),
+# then mirrored left-right, it gives the top view used here.
 
 
 def d24v5_footprint():
     # Pololu reg16a drawing (24 Apr 2018, #2840-2847): board 10.2 x 12.7; 4 pins
     # along the bottom edge, 1.27 from it, pitch 2.54, drill 1.02; in the bottom
-    # view the first pin (SHDN) is 1.27 from the left edge, so in the top view
-    # SHDN is at the right: order right->left SHDN, VIN, GND, VOUT.
+    # view the leftmost pin is 1.27 from the left edge. Top view, left to right:
+    # SHDN, VIN, GND, VOUT (VOUT next to the inductor). Corrected 2026-12-17.
     W, H = 10.2, 12.7
-    xs = W - 1.27
-    fp = Fp("Pololu_D24V5Fx",
-            "Pololu D24V5Fx step-down regulator (#2840-#2847, reg16a), 1x4 pins 2.54 mm "
-            "(SHDN, VIN, GND, VOUT), board 10.2x12.7 mm; source Pololu dimension diagram",
-            "Pololu D24V5F3 D24V5F5 regulator", xs, H - 1.27)
+    xs = [W - 1.27 - 2.54 * (3 - k) for k in range(4)]
+    return single_row("Pololu_D24V5Fx",
+                      "Pololu D24V5Fx step-down regulator (#2840-#2847, reg16a), 1x4 pins "
+                      "2.54 mm, top view left to right SHDN VIN GND VOUT, board 10.2x12.7 mm; "
+                      "source Pololu dimension diagram",
+                      "Pololu D24V5F3 D24V5F5 regulator", W, H,
+                      ["SHDN", "VIN", "GND", "VOUT"], xs, H - 1.27)
+
+
+def s7v8_footprint():
+    # Pololu reg09b drawing (13 Oct 2017, #2118 #2122 #2123): board 11.4 x 16.5;
+    # 4 pins along the bottom edge, 1.27 from it, pitch 2.54, drill 1.02; in the
+    # bottom view the leftmost pin is 1.91 from the left edge. Back-side labels:
+    # VOUT GND VIN SHDN -> top view left to right VOUT, GND, VIN, SHDN.
+    W, H = 11.4, 16.5
+    x0 = W - 1.91 - 3 * 2.54          # leftmost pin in the top view
+    xs = [x0 + 2.54 * (3 - k) for k in range(4)]   # pad 1 = SHDN at the right
+    return single_row("Pololu_S7V8x",
+                      "Pololu S7V8x step-up/step-down regulator (#2118 S7V8A, #2122 S7V8F3, "
+                      "#2123 S7V8F5; reg09b), 1x4 pins 2.54 mm, top view left to right "
+                      "VOUT GND VIN SHDN, board 11.4x16.5 mm; source Pololu dimension diagram",
+                      "Pololu S7V8F3 S7V8F5 S7V8A regulator buck boost", W, H,
+                      ["SHDN", "VIN", "GND", "VOUT"], xs, H - 1.27)
+
+
+def u1v10_footprint():
+    # Pololu reg12b drawing (16 Mar 2018, #2563 #2564): board 8.9 x 11.4; 3 pins
+    # along the bottom edge, 1.27 from it, pitch 2.54, drill 1.02, outer pins 1.91
+    # from the side edges. Back-side labels VIN GND VOUT -> top view left to right
+    # VIN, GND, VOUT.
+    W, H = 8.9, 11.4
+    xs = [1.91 + 2.54 * k for k in range(3)]
+    return single_row("Pololu_U1V10Fx",
+                      "Pololu U1V10Fx step-up regulator (#2563 U1V10F3, #2564 U1V10F5; reg12b), "
+                      "1x3 pins 2.54 mm, top view left to right VIN GND VOUT, board 8.9x11.4 mm; "
+                      "source Pololu dimension diagram",
+                      "Pololu U1V10F3 U1V10F5 boost regulator", W, H,
+                      ["VIN", "GND", "VOUT"], xs, H - 1.27)
+
+
+def vl53_footprint():
+    # Pololu 0J1194 (irs11a, 30 Jul 2024, #2490 #3415 #3416 #3692): same hole
+    # pattern as irs09a; sensor centre 6.9 from the left edge, 8.9 from the bottom.
+    fp, ref, val = tof_carrier("Pololu_ToF_Carrier_irs11a",
+                               "Pololu VL53L0X/VL53L1X/VL53L3CX/VL53L4CD carrier (irs11a; "
+                               "#2490 #3415 #3416 #3692), 1x7 pins 2.54 mm, board 12.7x17.8 mm; "
+                               "mounting holes on Fab only; source Pololu dimension diagram 0J1194",
+                               "Pololu VL53L0X VL53L1X VL53L4CD ToF carrier",
+                               ["VDD", "VIN", "GND", "SDA", "SCL", "XSHUT", "GPIO1"], 6.9)
+    return fp, ref, val
+
+
+def tof_carrier(name, descr, tags, names, sensor_x):
+    W, H = 12.7, 17.8
+    fp = Fp(name, descr, tags, 1.27, 1.27)
     fp.outline(0, 0, W, H)
-    for k in range(4):
-        fp.pad(str(k + 1), xs - 2.54 * k, H - 1.27, 1.02, 1.7, square=(k == 0))
-    fp.text("${REFERENCE}", W / 2, H / 2 - 1.5, "F.Fab", 1.0)
+    for k in range(7):
+        fp.pad(str(k + 1), 1.27, 1.27 + 2.54 * k, 1.02, 1.7, square=(k == 0))
+    pin_labels(fp, [(n, 1.27, 1.27 + 2.54 * k) for k, n in enumerate(names)], 2.6, 0)
+    for y in (2.5, H - 2.5):
+        fp.circle(W - 2.5, y, 1.1, "F.Fab", 0.1)
+    fp.circle(sensor_x, H - 8.9, 0.8, "F.Fab", 0.1)
+    fp.text("ToF", sensor_x, H - 8.9 + 2.0, "F.Fab", 0.8)
+    fp.text("${REFERENCE}", W / 2 + 1, H - 1.5, "F.Fab", 1.0)
     return fp, (W / 2, -1.2), (W / 2, H + 1.2)
+
+
+def two_row(name, descr, tags, W, H, left, right):
+    """Carrier with two columns of 2.54 mm pins, 1.27 from the left/right edges.
+
+    left/right: names top to bottom (top view). Numbering DIP-like: left column
+    1..n from the top, right column continues from the bottom up.
+    """
+    n = len(left)
+    fp = Fp(name, descr, tags, 1.27, 1.27)
+    fp.outline(0, 0, W, H)
+    xl, xr = 1.27, W - 1.27
+    for k in range(n):
+        y = 1.27 + 2.54 * k
+        fp.pad(str(k + 1), xl, y, 1.02, 1.7, square=(k == 0))
+        fp.pad(str(2 * n - k), xr, y, 1.02, 1.7)
+    pin_labels(fp, [(nm, xl, 1.27 + 2.54 * k) for k, nm in enumerate(left)], 2.4, 0)
+    pin_labels(fp, [(nm, xr, 1.27 + 2.54 * k) for k, nm in enumerate(right)], -2.4, 0)
+    fp.text("${REFERENCE}", W / 2, H / 2, "F.Fab", 1.0)
+    return fp, (W / 2, -1.2), (W / 2, H + 1.2)
+
+
+def max14870_footprint():
+    # Pololu md30a drawing (31 Jul 2017, #2961): board 15.24 (drawn 15.2) x 12.7;
+    # two columns of 5 pins, 12.70 apart, 1.27 from the side edges, pitch 2.54,
+    # drill 1.02. Back-side labels give, in the top view: left column PWM DIR FLT
+    # EN GND, right column VM M1 M2 VIN GND (both top to bottom).
+    return two_row("Pololu_MAX14870_Carrier",
+                   "Pololu #2961 MAX14870 single brushed DC motor driver carrier (md30a), "
+                   "2x5 pins 2.54 mm, columns 12.7 mm apart, board 15.2x12.7 mm; "
+                   "source Pololu dimension diagram",
+                   "Pololu MAX14870 motor driver carrier", 15.24, 12.7,
+                   ["PWM", "DIR", "FLT", "EN", "GND"], ["VM", "M1", "M2", "VIN", "GND"])
+
+
+def drv8801_footprint():
+    # Pololu md21a drawing (15 Jun 2017, #2136): board 15.24 x 15.24 (drawn 15.2);
+    # two columns of 6 pins, 12.70 apart, 1.27 from the side edges, pitch 2.54,
+    # drill 1.02. Top view: left column VDD BRK SLP DIR PWM GND, right column
+    # FLT CS VMM OUT- OUT+ GND (both top to bottom).
+    return two_row("Pololu_DRV8801_Carrier",
+                   "Pololu #2136 DRV8801 single brushed DC motor driver carrier (md21a), "
+                   "2x6 pins 2.54 mm, columns 12.7 mm apart, board 15.2x15.2 mm; "
+                   "source Pololu dimension diagram",
+                   "Pololu DRV8801 motor driver carrier", 15.24, 15.24,
+                   ["VDD", "BRK", "SLP", "DIR", "PWM", "GND"],
+                   ["FLT", "CS", "VMM", "OUT-", "OUT+", "GND"])
 
 
 def encoder_footprint():
@@ -370,6 +589,8 @@ def encoder_footprint():
     fp.line(-0.11, H + 0.11, W + 0.11, H + 0.11, "F.SilkS", 0.12)
     for k in range(6):
         fp.pad(str(k + 1), 0.8 + 2.0 * k, yb, 0.89, 1.5, square=(k == 0))
+    pin_labels(fp, [(n, 0.8 + 2.0 * k, yb) for k, n in
+                    enumerate(["M1", "M2", "VCC", "A", "B", "GND"])], 0, -1.6, 0.5)
     ys = H - 5.9
     fp.pad("1", W / 2 - 3.63, ys, 1.63, 2.3)
     fp.pad("2", W / 2 + 3.63, ys, 1.63, 2.3)
@@ -381,7 +602,9 @@ def encoder_footprint():
 def write_footprints():
     d = ROOT / "footprints" / f"{LIB}.pretty"
     d.mkdir(parents=True, exist_ok=True)
-    for make in (teensy_footprint, vl6180x_footprint, d24v5_footprint, encoder_footprint):
+    for make in (teensy_footprint, vl6180x_footprint, d24v5_footprint, encoder_footprint,
+                 vl53_footprint, s7v8_footprint, u1v10_footprint, max14870_footprint,
+                 drv8801_footprint):
         fp, ref, val = make()
         out = d / f"{fp.name}.kicad_mod"
         out.write_text(fp.render(ref, val), encoding="utf-8")
