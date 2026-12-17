@@ -49,6 +49,7 @@ Dimensions are taken from the manufacturers' drawings:
 
 - PJRC: Teensy 4.1 dimension drawing and pin cards (rev 4), <https://www.pjrc.com/store/teensy41.html>
 - Pololu: dimension diagrams for #2489 (irs09a, 9 Aug 2016), D24V5Fx (reg16a, 24 Apr 2018) and #2598 (enc03a, 17 Jan 2017), linked on the product pages
+- Pololu: dimension diagrams for #2490 (irs11a), S7V8x (reg09b), U1V10Fx (reg12b), #2961 (md30a) and #2136 (md21a), linked on the product pages
 
 `docs/check_sheet.pdf` shows all footprints at 1:1. Print it at 100 % and lay the real board on it.
 
